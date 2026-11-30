@@ -34,7 +34,7 @@ ThyBeatGraph {
 			.pow(2) * ((idx/numDivs).pow(1/beatDecay).neg + 1); //decay beat as bar progresses
 		});
 
-		^ThyBeatGraph .new(arr, [1], numBeats: numBeats, floorOffset:floorOffset);
+		^ThyBeatGraph.new(arr, [1], numBeats: numBeats, floorOffset:floorOffset);
 	}
 
 	*simpleN {|numDivs=3, numLayers=3, beatDecay=0.1, numBeats=3, floorOffset = 0.0|
@@ -101,6 +101,7 @@ ThyBeatGraph {
 	}
 
 	normalizedAt {|idx=0.0|
+		//if it aint broke dont fix it
 		var tempIdx = idx * this.env.duration;
 		^this.env.at(tempIdx);
 	}
@@ -111,6 +112,14 @@ ThyBeatGraph {
 
 	levels {
 		^this.env.levels;
+	}
+
+	times {
+		^this.env.times;
+	}
+
+	curves {
+		^this.env.curves;
 	}
 
 	numDivs {
@@ -154,15 +163,19 @@ ThyBeatGraph {
 	}
 
 	// Todo: fix all of this :3
-	getBiggestAttackPair {|numAttacks=4|
+	getBiggestAttackPairs {|numAttacks=4|
 		var revSorted = attackIndexes.copy.sort({|a, b| a[1] > b[1]});
 		^revSorted[(0..numAttacks-1)]
 	}
 
 	asDeltaArray {|numDeltas=4, variance=0, tempoFactor=1|
+		// create array of durations to use for the \delta argument in a Pbind.
+		// * numDeltas: amount of beats, i.e, attacks expected.
+		// * variance: how likely it is that non protagonist beats are included.
+		// * tempoFactor: adjust beatgraph to factor of a whole measure.
 		var attackPairs, chosenIndexes;
 		variance = variance.min(this.numDivs-(numDeltas+1)).max(0);
-		attackPairs = this.getBiggestAttackPair((numDeltas+variance).max(2));
+		attackPairs = this.getBiggestAttackPairs((numDeltas+variance).max(2));
 		chosenIndexes = attackPairs.scramble[(0..numDeltas.max(2)-1)].sort({|a, b| a[0] < b[0]});
 		^chosenIndexes.collect({|item, idx|
 			(chosenIndexes.wrapAt(idx+1)[0] - item[0]) % numBeats
