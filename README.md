@@ -4,11 +4,11 @@ A repository for Supercollider Extensions, Quarks, Plugins, and other things cre
 ## ThyBeatGraph
 Classes to create flexible metric rhythmic systems, independent of tempo, with options to interpret as patterns, Envelope, and some algorithms for algorithmic rhythmic variation.
 
-##ThyMIDIInterface
+## ThyMIDIInterface
 Classes to speed up code for connecting midi controllers and keyboards to their functions.
 
-##ThyDew
+## ThyDew
 Classes used to set up the project Dew
 
-##Misc
+## Misc
 General usage classes
