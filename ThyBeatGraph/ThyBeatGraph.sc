@@ -34,7 +34,7 @@ ThyBeatGraph {
 			.pow(2) * ((idx/numDivs).pow(1/beatDecay).neg + 1); //decay beat as bar progresses
 		});
 
-		^ThyBeatGraph.new(arr, [1], numBeats: numBeats, floorOffset:floorOffset);
+		^ThyBeatGraph.new(arr, [1], numBeats: numBeats, floorOffset: floorOffset);
 	}
 
 	*simpleN {|numDivs=3, numLayers=3, beatDecay=0.1, numBeats=3, floorOffset = 0.0|
@@ -68,6 +68,7 @@ ThyBeatGraph {
 
 		^ThyBeatGraph .new(arr, [1], numBeats: numBeats, floorOffset: floorOffset);
 	}
+
 	//TODO: this doesn't work well at the moment. might be too difficult for me :(
 	//fix: add custom duration of each beatGroup (also recursive) | fix second order recursion |
 	//add layered attack sizes
@@ -197,4 +198,7 @@ NormTrig {
 
 
 }
+
+
+
 
