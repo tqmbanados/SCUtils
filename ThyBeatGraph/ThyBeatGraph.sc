@@ -1,3 +1,9 @@
+/*
+Class to facilitate working with beats in Patterns. Provides different tools to create envelopes responsive to their place in a bar, as well as duration lists with different amounts of variation. It is essentially a wrapper class for the envelope. Can be created from simple blocks of data using the ThyBeat recursive interface.
+
+*/
+
+
 ThyBeatGraph {
 	var <>env, <>numBeats, <>attackIndexes;
 
@@ -183,7 +189,6 @@ ThyBeatGraph {
 		}) * tempoFactor;
 	}
 
-
 }
 
 
@@ -201,4 +206,4 @@ NormTrig {
 
 
 
-
+Association
