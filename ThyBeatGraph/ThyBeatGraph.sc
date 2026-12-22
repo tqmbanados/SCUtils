@@ -1,3 +1,9 @@
+/*
+Class to facilitate working with beats in Patterns. Provides different tools to create envelopes responsive to their place in a bar, as well as duration lists with different amounts of variation. It is essentially a wrapper class for the envelope. Can be created from simple blocks of data using the ThyBeat recursive interface.
+
+*/
+
+
 ThyBeatGraph {
 	var <>env, <>numBeats, <>attackIndexes;
 
@@ -34,7 +40,7 @@ ThyBeatGraph {
 			.pow(2) * ((idx/numDivs).pow(1/beatDecay).neg + 1); //decay beat as bar progresses
 		});
 
-		^ThyBeatGraph .new(arr, [1], numBeats: numBeats, floorOffset:floorOffset);
+		^ThyBeatGraph.new(arr, [1], numBeats: numBeats, floorOffset: floorOffset);
 	}
 
 	*simpleN {|numDivs=3, numLayers=3, beatDecay=0.1, numBeats=3, floorOffset = 0.0|
@@ -68,24 +74,7 @@ ThyBeatGraph {
 
 		^ThyBeatGraph .new(arr, [1], numBeats: numBeats, floorOffset: floorOffset);
 	}
-	//TODO: this doesn't work well at the moment. might be too difficult for me :(
-	//fix: add custom duration of each beatGroup (also recursive) | fix second order recursion |
-	//add layered attack sizes
-	*fromDivArray {|divArray=#[4], beatDecay=0.1, layerDecay=0.6, floorOffset=0.0, numBeats=1|
-		var timesArray = this.prProcessArray(divArray, beatDecay, layerDecay);
-		^ThyBeatGraph .new(1!timesArray.size, timesArray, numBeats: numBeats, floorOffset: floorOffset)
-	}
 
-	*prProcessArray {|divArray=#[4], beatDecay=0.1, layerDecay=0.6, current=#[], depth=1|
-		divArray.do({|item, idx|
-			if (item.respondsTo(\at)) {
-				current = current ++ this.prProcessArray.value(item, beatDecay, layerDecay, current);
-			} {
-				current = current ++ ((1/item)!item)
-			};
-		});
-		^current.normalizeSum;
-	}
 
 	*getNumLayers {|numDivs=9, divSize=3| //use this until I find out a way to get a log3
 		var currentNum = 0;
@@ -101,6 +90,7 @@ ThyBeatGraph {
 	}
 
 	normalizedAt {|idx=0.0|
+		//if it aint broke dont fix it
 		var tempIdx = idx * this.env.duration;
 		^this.env.at(tempIdx);
 	}
@@ -111,6 +101,14 @@ ThyBeatGraph {
 
 	levels {
 		^this.env.levels;
+	}
+
+	times {
+		^this.env.times;
+	}
+
+	curves {
+		^this.env.curves;
 	}
 
 	numDivs {
@@ -154,21 +152,24 @@ ThyBeatGraph {
 	}
 
 	// Todo: fix all of this :3
-	getBiggestAttackPair {|numAttacks=4|
+	getBiggestAttackPairs {|numAttacks=4|
 		var revSorted = attackIndexes.copy.sort({|a, b| a[1] > b[1]});
 		^revSorted[(0..numAttacks-1)]
 	}
 
 	asDeltaArray {|numDeltas=4, variance=0, tempoFactor=1|
+		// create array of durations to use for the \delta argument in a Pbind.
+		// * numDeltas: amount of beats, i.e, attacks expected.
+		// * variance: how likely it is that non protagonist beats are included.
+		// * tempoFactor: adjust beatgraph to factor of a whole measure.
 		var attackPairs, chosenIndexes;
 		variance = variance.min(this.numDivs-(numDeltas+1)).max(0);
-		attackPairs = this.getBiggestAttackPair((numDeltas+variance).max(2));
+		attackPairs = this.getBiggestAttackPairs((numDeltas+variance).max(2));
 		chosenIndexes = attackPairs.scramble[(0..numDeltas.max(2)-1)].sort({|a, b| a[0] < b[0]});
 		^chosenIndexes.collect({|item, idx|
 			(chosenIndexes.wrapAt(idx+1)[0] - item[0]) % numBeats
 		}) * tempoFactor;
 	}
-
 
 }
 
@@ -185,3 +186,6 @@ NormTrig {
 
 }
 
+
+
+Associatio n

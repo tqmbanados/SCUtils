@@ -1,0 +1,156 @@
+/*
+ThyBeat is an interface for representing beats, as used by the ThyBeatGraph class, in the form of simpler objects, like numbers, arrays or associations. It allows quick creation of ThyBeatGraphs through these objects.
+It functions as a recursive structure, each ThyBeat containing a variable number of ThyBeats, which can be recursively created to any depth.
+ * dur: duration of the ThyBeat. If its part of a div array, these durations are relative to the total div size.
+ * divs: array of ThyBeats or convertable objects. The objects will be converted into more ThyBeats recursively when needed.
+ * curve: curve which will be used when converting to envelope
+ * recursionFunc: each ThyBeat can have different functions to multiply through its divs. There are a few default ones for basic functionality, but its possible to create a new one.
+recursion funcs take in the parent ThyBeat and optional div index, and return an Object with which to create a new ThyBeat using .newFrom). Depth handling is done internally.
+
+*/
+
+
+ThyBeat {
+	classvar <defaultRecursionFuncs;
+	var <>dur, <divs, <>curve, <recursionFunc;
+
+	*initClass {
+		Class.initClassTree(ThyBeatGraph);
+		Class.initClassTree(Event);
+		defaultRecursionFuncs = (
+			simple: {2},
+			ternary: {
+				(divs: 3, recursionFunc: \simple)
+			},
+			cascade: {|parent|
+				(divs: parent.numDivs, recursionFunc: \cascade)
+			},
+			rand1: {|parent|
+				2.rrand(parent.numDivs * 2)
+			},
+			copy: {|parent|
+				(dur: parent.dur, divs: parent.divs, curve: parent.curve, recursionFunc: \copy)
+			}
+		);
+	}
+
+	*new {|dur=1, divs=2, curve=\exp, recursionFunc=\simple|
+		var obj = super.new;
+
+		obj.dur = dur;
+		obj.curve = curve;
+		obj.setRecursionFunc(recursionFunc);
+		obj.divs = divs;
+		^obj;
+    }
+
+	*newFrom {|anObj, numDivs=0, dur=1, curve=\exp, recursionFunc=\simple| //
+		// * anObj: Number, Array, Dictionary, or Association
+		// * numDivs: for Number, if 0, anObj is divs. Else, anObj is dur.
+		// * dur: default dur.
+		// * curve: curve to be used, if desired
+		// * recursionFunc: recursion func to use, if desired
+
+		// seems to be the best way unless I figure out how to implement a default in case structures
+		var divs;
+		var category = [Number, Array, Dictionary, Association, ThyBeat].select({
+			|item|
+			anObj.isKindOf(item)
+		})[0].asSymbol;
+
+
+		^switch(category,
+			\Number, {
+				if (numDivs.asBoolean) {
+					dur = anObj.abs;
+					divs = numDivs.abs.ceil
+				} {
+					divs = anObj.abs.ceil
+				};
+				ThyBeat.new(dur, divs, curve, recursionFunc)
+			},
+
+			\Array, {
+				divs = anObj.collect({|item|
+					ThyBeat.newFrom(item, numDivs, dur, curve, recursionFunc)}
+				);
+				dur = divs.sum(_.dur);
+				ThyBeat.new(dur, divs, curve, recursionFunc)
+			},
+
+			\Dictionary, {
+				ThyBeat.new(
+					dur: anObj.atFail(\dur, dur),
+					divs: anObj.atFail(\divs, 2),
+					curve: anObj.atFail(\curve, \exp),
+					recursionFunc: anObj.atFail(\recursionFunc, \simple))
+			},
+
+			\Association, {
+				ThyBeat.new(anObj.key, anObj.value, curve, recursionFunc)
+			},
+			\ThyBeat, {//obj is already a ThyBeat!
+				anObj
+			},
+
+			{"Object % cannot be converted into a ThyBeat".format(anObj).throw}
+		)
+
+
+	}
+
+	setRecursionFunc {|func|
+		recursionFunc = if (func.isKindOf(Function)) {
+			func
+		} {
+			defaultRecursionFuncs.atFail(func, {
+				"% is not a valid default recursion function definition or key".format(func).throw})
+		};
+
+	}
+
+	genSubBeats {|depth=0|
+		divs = this.divs.collect({|item, idx|
+			var newBeat = ThyBeat.newFrom(item,
+				curve: this.curve,
+				recursionFunc: this.recursionFunc);
+			if (depth > 0) {
+				newBeat.genSubBeats(depth-1);
+				newBeat
+			};
+			newBeat
+		});
+	}
+
+	getSubDivs {|numDivs|
+		// Converts non zero Integer into an array of prototypes (Number, Array, Association, Dictionary)
+		^numDivs.collect({|idx|
+			this.recursionFunc.(this, idx)
+		})
+	}
+
+	divs_ {|val|
+		if (val.isKindOf(Array)) {
+			divs = val;
+		} {
+			divs = this.getSubDivs(val)
+		};
+	}
+
+	numDivs {
+		^this.divs.size
+	}
+
+	size {
+		^this.divs.size
+	}
+
+	at {|idx|
+		^this.divs[idx]
+	}
+
+}
+
+
+
+
