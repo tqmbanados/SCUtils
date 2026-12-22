@@ -25,6 +25,9 @@ ThyBeat {
 			cascade: {|parent|
 				(divs: parent.numDivs, recursionFunc: \cascade)
 			},
+			rand1: {|parent|
+				2.rrand(parent.numDivs * 2)
+			},
 			copy: {|parent|
 				(dur: parent.dur, divs: parent.divs, curve: parent.curve, recursionFunc: \copy)
 			}
@@ -60,9 +63,9 @@ ThyBeat {
 			\Number, {
 				if (numDivs.asBoolean) {
 					dur = anObj.abs;
-					divs = numDivs
+					divs = numDivs.abs.ceil
 				} {
-					divs = anObj.abs
+					divs = anObj.abs.ceil
 				};
 				ThyBeat.new(dur, divs, curve, recursionFunc)
 			},

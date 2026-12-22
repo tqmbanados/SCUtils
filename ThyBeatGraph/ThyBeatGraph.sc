@@ -75,24 +75,6 @@ ThyBeatGraph {
 		^ThyBeatGraph .new(arr, [1], numBeats: numBeats, floorOffset: floorOffset);
 	}
 
-	//TODO: this doesn't work well at the moment. might be too difficult for me :(
-	//fix: add custom duration of each beatGroup (also recursive) | fix second order recursion |
-	//add layered attack sizes
-	*fromDivArray {|divArray=#[4], beatDecay=0.1, layerDecay=0.6, floorOffset=0.0, numBeats=1|
-		var timesArray = this.prProcessArray(divArray, beatDecay, layerDecay);
-		^ThyBeatGraph .new(1!timesArray.size, timesArray, numBeats: numBeats, floorOffset: floorOffset)
-	}
-
-	*prProcessArray {|divArray=#[4], beatDecay=0.1, layerDecay=0.6, current=#[], depth=1|
-		divArray.do({|item, idx|
-			if (item.respondsTo(\at)) {
-				current = current ++ this.prProcessArray.value(item, beatDecay, layerDecay, current);
-			} {
-				current = current ++ ((1/item)!item)
-			};
-		});
-		^current.normalizeSum;
-	}
 
 	*getNumLayers {|numDivs=9, divSize=3| //use this until I find out a way to get a log3
 		var currentNum = 0;
@@ -206,4 +188,4 @@ NormTrig {
 
 
 
-Association
+Associatio n
