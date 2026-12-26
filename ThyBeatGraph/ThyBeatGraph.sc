@@ -3,7 +3,6 @@ Class to facilitate working with beats in Patterns. Provides different tools to 
 
 */
 
-
 ThyBeatGraph {
 	var <>env, <>numBeats, <>attackIndexes;
 
@@ -185,7 +184,3 @@ NormTrig {
 
 
 }
-
-
-
-Associatio n

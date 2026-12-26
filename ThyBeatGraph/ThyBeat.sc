@@ -11,8 +11,8 @@ recursion funcs take in the parent ThyBeat and optional div index, and return an
 
 
 ThyBeat {
-	classvar <defaultRecursionFuncs;
-	var <>dur, <divs, <>curve, <recursionFunc;
+	classvar <defaultRecursionFuncs, <defaultAttackVals;
+	var <>dur, <divs, <attacks, <>curve, <recursionFunc;
 
 	*initClass {
 		Class.initClassTree(ThyBeatGraph);
@@ -32,15 +32,25 @@ ThyBeat {
 				(dur: parent.dur, divs: parent.divs, curve: parent.curve, recursionFunc: \copy)
 			}
 		);
+		defaultAttackVals = IdentityDictionary[
+			1->#[1],
+			2->#[1, 0.5],
+			3->#[1, 0.5, 0.33],
+			4->#[1, 0.25, 0.5, 0.175],
+			5->#[1, 0.5, 0.25, 0.7, 0.33],
+			6->#[1, 0.25, 0.5, 0.175, 0.33, 0.125]
+
+		];
 	}
 
-	*new {|dur=1, divs=2, curve=\exp, recursionFunc=\simple|
+	*new {|dur=1, divs=2, curve=\exp, recursionFunc=\simple, attacks=nil|
 		var obj = super.new;
 
 		obj.dur = dur;
 		obj.curve = curve;
 		obj.setRecursionFunc(recursionFunc);
 		obj.divs = divs;
+		obj.setAttacks(attacks);
 		^obj;
     }
 
@@ -145,11 +155,25 @@ ThyBeat {
 		^this.divs.size
 	}
 
+	setAttacks {|val, beatDecay=0.9|
+		var newAttacks;
+		if (val.isKindOf(Array)) {
+			newAttacks = val.wrapExtend(this.numDivs);
+		} {
+			newAttacks = ThyBeat.defaultAttackVals.atFail(this.numDivs, {1!this.numDivs})
+		};
+		attacks = newAttacks.collect({|item, idx|
+			item * beatDecay.pow(idx);
+		})
+	}
+
+
 	at {|idx|
 		^this.divs[idx]
 	}
 
 }
+
 
 
 
