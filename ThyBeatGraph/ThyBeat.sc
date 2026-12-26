@@ -167,6 +167,31 @@ ThyBeat {
 		})
 	}
 
+	asBeatGraph {|depth=3, floorLevel=0, floorOffset=0|
+		var attacks, times, curve, data;
+		this.genSubBeats(depth + 1);
+		data = this.getBeatGraphData(depth, this.attacks).flatten(depth);
+		attacks = data.collect(_.at(\attacks));
+		times = data.collect(_.at(\times));
+		curve = data.collect(_.at(\curve));
+		^ThyBeatGraph(attacks, times, curve, this.numDivs, floorLevel, floorOffset);
+
+	}
+
+	getBeatGraphData {|depth=0, attackFactor|
+		^this.divs.collect({|item, idx|
+			if (depth<=0) {
+				(
+					attacks: item.attacks * attackFactor[idx],
+					times: (item.dur/item.numDivs)!item.numDivs,
+					curve: item.curve!item.numDivs
+				);
+			} {
+				item.getBeatGraphData(depth-1, item.attacks * attackFactor[idx])
+			}
+		})
+
+	}
 
 	at {|idx|
 		^this.divs[idx]
